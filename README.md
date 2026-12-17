@@ -1,54 +1,43 @@
-# Text Classification: Naïve Bayes vs. Logistic Regression
+Text Classification: Naive Bayes vs. Logistic Regression
 
-## CS 725: Foundations of Machine Learning Project
-**Indian Institute of Technology Bombay**
+This project sorts text documents into 20 topics, such as sports, politics, science and religion. It trains two classic machine learning models on the 20 Newsgroups dataset and compares them.
 
-### Team Members
-* Pamanji Nagaraju (25m2011)
-* Harshit Singh Bhomawat (25m0786)
-* Avi Chourasiya (25m2027)
-* Sumit Kumar (25m0759)
-* Ketan Patil (25m0788)
+Results
+Model	Test accuracy	Weighted F1
+Multinomial Naive Bayes	81.69%	0.81
+Logistic Regression	83.24%	0.83
 
----
+Logistic Regression is more accurate. Naive Bayes is close behind and trains in under a second, while Logistic Regression takes about 20 to 40 seconds.
 
-## 1. Project Overview
-This project implements and compares two fundamental supervised learning algorithms for text classification:
-1.  **Multinomial Naïve Bayes**
-2.  **Logistic Regression**
+The notebook prints accuracy. To see precision, recall and F1 for every topic, add this line at the end:
 
-We utilize the standard **20 Newsgroups dataset** to classify text documents into 20 distinct categories ranging from sports and politics to science and religion. The project demonstrates the entire machine learning pipeline, including text preprocessing, TF-IDF vectorization, model training, and performance evaluation.
+python
+print(classification_report(y_test, lr_pred, target_names=test_data.target_names))
+Where the model makes mistakes
 
-## 2. Key Results
-Our experiments show that **Logistic Regression outperforms Naïve Bayes** in terms of accuracy, likely due to its discriminative nature and ability to model feature dependencies.
+Most errors are between topics that share vocabulary:
 
-| Model | Accuracy | F1-Score (Weighted) | Training Time |
-|-------|----------|---------------------|---------------|
-| Naïve Bayes | 77.37% | 0.77 | < 1 sec |
-| **Logistic Regression** | **83.08%** | **0.83** | ~35 sec |
+Actual topic	Predicted topic	Documents
+talk.politics.misc	talk.politics.guns	92
+talk.religion.misc	soc.religion.christian	43
+comp.windows.x	comp.os.ms-windows.misc	41
 
-### Confusion Matrix (Logistic Regression)
-The model struggles most with semantically similar categories, such as *Religion* vs. *Christianity* and *IBM Hardware* vs. *Mac Hardware*.
+Confusion matrix for Logistic Regression
 
-![Confusion Matrix](confusion_matrix.png)
+How it works
+Data: the standard split of 20 Newsgroups, with 11,314 training and 7,532 test documents.
+Features: English stop words are removed, then each document becomes a TF-IDF vector. This gives about 130,000 features.
+Models: Multinomial Naive Bayes with Laplace smoothing (alpha=1.0), and Logistic Regression with up to 1,000 iterations.
+Evaluation: accuracy on the test set, and a confusion matrix for Logistic Regression.
+Run it
 
-## 3. Methodology
-### A. Preprocessing
-* **Tokenization:** Splitting text into words.
-* **Stop Word Removal:** Removing common English words (e.g., "the", "is") using Scikit-learn's built-in list.
-* **Vectorization:** Converting text to numerical vectors using **TF-IDF** (Term Frequency-Inverse Document Frequency).
+Open Text_Classification.ipynb in Google Colab or Jupyter and run all cells. The dataset downloads automatically.
 
-### B. Models
-* **Naïve Bayes:** Uses Laplace smoothing ($\alpha=1.0$) to handle zero-frequency probabilities.
-* **Logistic Regression:** Optimized using the L-BFGS solver with a maximum of 1000 iterations for convergence.
+To run it on your own computer, install the packages first:
 
-## 4. How to Run the Code
-The code is provided in a Jupyter Notebook for easy execution.
+bash
+pip install numpy scikit-learn matplotlib seaborn jupyter
+jupyter notebook Text_Classification.ipynb
+Acknowledgement
 
-1.  Open **`Text_Classification.ipynb`** in Google Colab or Jupyter Lab.
-2.  Run all cells to download the dataset, train the models, and generate the results.
-
-Alternatively, you can run the Python script:
-```bash
-python text_classification.py
-
+I made this project to learn text classification. The notebook is based on a CS 725 (Foundations of Machine Learning) course project at IIT Bombay by Pamanji Nagaraju, Harshit Singh Bhomawat, Avi Chourasiya, Sumit Kumar and Ketan Patil.
